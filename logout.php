@@ -1,6 +1,7 @@
 <?php
-// logout.php
 session_start();
-session_destroy();
+require_once 'auth.php';
+
+auth_logout();
 header('Location: index.php');
 exit;

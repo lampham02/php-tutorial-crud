@@ -1,23 +1,15 @@
 <?php
 session_start();
-require 'db.php';
+require_once 'db.php';
+require_once 'auth.php';
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $identity    = $_POST['identity'] ?? '';
-    $password = $_POST['password'] ?? '';
-
-    $stmt = $pdo->prepare('SELECT * FROM users WHERE username = :iden OR email = :iden');
-    $stmt->execute([':iden' => $identity]);
-    $user = $stmt->fetch();
-
-    if ($user && password_verify($password, $user['password'])) {
-        $_SESSION['user_id'] = $user['id'];
+    $error = auth_login($pdo, $_POST['identity'] ?? '', $_POST['password'] ?? '') ?? '';
+    if (!$error) {
         header('Location: dashboard.php');
         exit;
-    } else {
-        $error = 'Invalid username/email or password';
     }
 }
 ?>
@@ -28,19 +20,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in</title>
+    <link rel="stylesheet" href="css/login.css">
 </head>
 
 <body>
 
-    <?php if ($error): ?>
-        <p style="color:red"><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
+    <!-- Left panel -->
+    <div class="auth-panel">
+        <h1>Sign in</h1>
+        <p class="subtitle">Welcome back. Sign in to get started.</p>
+        <hr class="divider">
 
-    <form method="POST" action="index.php">
-        <input type="text" name="identity" placeholder="Username or email">
-        <input type="password" name="password" placeholder="Password">
-        <button type="submit">Login</button>
-    </form>
+        <?php if ($error): ?>
+            <p class="error-msg"><?= htmlspecialchars($error) ?></p>
+        <?php endif; ?>
+
+        <form method="POST" action="index.php">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="text" name="identity" placeholder="Your email or username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Your password" required>
+            </div>
+            <button type="submit" class="btn-primary">Sign in</button>
+        </form>
+
+        <p>Don't have an account? <a href="register.php">Register</a></p>
+    </div>
+
+    <!-- Right panel -->
+    <div class="hero-panel"></div>
 
 </body>
 
