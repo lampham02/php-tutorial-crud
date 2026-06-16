@@ -1,25 +1,3 @@
-<?php
-session_start();
-require_once 'db.php';
-require_once 'auth.php';
-
-$error = '';
-$post  = [];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $post = [
-        'name'     => trim($_POST['name'] ?? ''),
-        'username' => trim($_POST['username'] ?? ''),
-        'email'    => trim($_POST['email'] ?? ''),
-        'password' => $_POST['password'] ?? '',
-    ];
-    $error = auth_register($pdo, $post['name'], $post['username'], $post['email'], $post['password']) ?? '';
-    if (!$error) {
-        header('Location: dashboard.php');
-        exit;
-    }
-}
-?>
 <!DOCTYPE html>
 <html>
 
@@ -42,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="error-msg"><?= htmlspecialchars($error) ?></p>
         <?php endif; ?>
 
-        <form method="POST" action="register.php">
+        <form method="POST" action="/register">
             <div class="form-group">
                 <label>Name</label>
                 <input type="text" name="name" placeholder="Your full name" value="<?= htmlspecialchars($post['name'] ?? '') ?>" required maxlength="255">
@@ -62,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit" class="btn-primary">Register</button>
         </form>
 
-        <p style="margin-top:16px;font-size:13px;">Already have an account? <a href="index.php" style="color:#2563eb;text-decoration:none;">Sign in</a></p>
+        <p style="margin-top:16px;font-size:13px;">Already have an account? <a href="/login" style="color:#2563eb;text-decoration:none;">Sign in</a></p>
     </div>
 
     <!-- Right panel -->

@@ -1,67 +1,9 @@
 <?php
-session_start();
-require_once 'db.php';
-require_once 'users.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header('Location: index.php');
-    exit;
-}
-
-$error      = '';
-$errorModal = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
-
-    if ($action === 'editProfile') {
-        $error = users_update_profile(
-            $pdo,
-            (int)$_SESSION['user_id'],
-            trim($_POST['nameChange'] ?? ''),
-            trim($_POST['usernameChange'] ?? ''),
-            trim($_POST['emailChange'] ?? ''),
-            $_POST['passwordChange'] ?? '',
-            $_POST['confirmPasswordChange'] ?? ''
-        ) ?? '';
-        if ($error) {
-            $errorModal = 'edit-modal';
-        } else {
-            header('Location: dashboard.php');
-            exit;
-        }
-    } elseif ($action === 'adminUpdate') {
-        $targetId = (int)($_POST['target_id'] ?? 0);
-        $error = users_admin_update(
-            $pdo,
-            (int)$_SESSION['user_id'],
-            $targetId,
-            trim($_POST['new_name'] ?? ''),
-            trim($_POST['new_username'] ?? ''),
-            trim($_POST['new_email'] ?? ''),
-            $_POST['new_password'] ?? '',
-            $_POST['confirm_password'] ?? '',
-            isset($_POST['new_is_admin'])
-        ) ?? '';
-        if ($error) {
-            $errorModal = 'admin-modal-' . $targetId;
-        } else {
-            header('Location: dashboard.php');
-            exit;
-        }
-    }
-}
-
-$user = users_get($pdo, (int)$_SESSION['user_id']);
-if (!$user) {
-    unset($_SESSION['user_id']);
-    header('Location: index.php');
-    exit;
-}
-
-$allUsers = $user['is_admin'] ? users_get_all($pdo) : [];
+/** @var array $user */
+/** @var array[] $allUsers */
+/** @var string $error */
+/** @var string $errorModal */
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -87,7 +29,7 @@ $allUsers = $user['is_admin'] ? users_get_all($pdo) : [];
             <button class="btn-edit" onclick="document.getElementById('edit-modal').showModal()">
                 &#8593; Edit my account
             </button>
-            <form method="POST" action="logout.php">
+            <form method="POST" action="/logout">
                 <button type="submit" class="btn-logout">Logout</button>
             </form>
         </div>
@@ -157,7 +99,7 @@ $allUsers = $user['is_admin'] ? users_get_all($pdo) : [];
             <h2>Edit profile</h2>
             <button class="modal-close" onclick="document.getElementById('edit-modal').close()">&times;</button>
         </div>
-        <form method="POST" action="dashboard.php" onsubmit="return checkPasswordMatch(this)">
+        <form method="POST" action="/dashboard" onsubmit="return checkPasswordMatch(this)">
             <input type="hidden" name="action" value="editProfile">
             <div class="modal-body">
                 <div class="modal-row">
@@ -198,7 +140,7 @@ $allUsers = $user['is_admin'] ? users_get_all($pdo) : [];
             <h2>Edit user</h2>
             <button class="modal-close" onclick="this.closest('dialog').close()">&times;</button>
         </div>
-        <form method="POST" action="dashboard.php" onsubmit="return checkPasswordMatch(this)">
+        <form method="POST" action="/dashboard" onsubmit="return checkPasswordMatch(this)">
             <input type="hidden" name="action" value="adminUpdate">
             <input type="hidden" name="target_id" value="<?= (int)$u['id'] ?>">
             <div class="modal-body">
